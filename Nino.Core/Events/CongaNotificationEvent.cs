@@ -7,6 +7,5 @@ namespace Nino.Core.Events;
 public sealed record CongaNotificationEvent(
     ProjectId ProjectId,
     EpisodeId EpisodeId,
-    IReadOnlyList<TaskId> TaskIds,
-    bool IsReminder
+    IReadOnlyList<TaskId> TaskIds
 ) : IEvent;

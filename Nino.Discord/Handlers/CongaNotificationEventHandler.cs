@@ -18,10 +18,10 @@ public sealed class CongaNotificationEventHandler(
     /// <inheritdoc />
     public async Task HandleAsync(CongaNotificationEvent @event)
     {
-        var (_, episodeId, readOnlyList, isReminder) = @event;
+        var (_, episodeId, taskList) = @event;
 
         var queryResult = await getCongaNotifHandler.HandleAsync(
-            new GetCongaNotificationDataQuery(episodeId, readOnlyList)
+            new GetCongaNotificationDataQuery(episodeId, taskList)
         );
         if (!queryResult.IsSuccess)
             return;
@@ -44,14 +44,9 @@ public sealed class CongaNotificationEventHandler(
         }
 
         var locale = data.Locale.ToDiscordLocale();
-
-        var localizationKey = (data.IsSingleEpisodeMovie, isReminder) switch
-        {
-            (false, false) => "conga.notification",
-            (false, true) => "conga.notification.reminder",
-            (true, false) => "conga.notification.sem",
-            (true, true) => "conga.notification.sem.reminder",
-        };
+        var localizationKey = data.IsSingleEpisodeMovie
+            ? "conga.notification.sem"
+            : "conga.notification";
 
         List<Task> msgTasks = [];
         foreach (var chunk in data.Staff.Chunk(13))

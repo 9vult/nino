@@ -265,6 +265,9 @@ namespace Nino.Core.Migrations
                     b.Property<bool>("IsPrivate")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTimeOffset?>("LastRemindedAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Motd")
                         .IsRequired()
                         .HasMaxLength(256)

@@ -2,7 +2,6 @@
 
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Threading.Channels;
 using Nino.Domain.Entities.Conga;
 using Nino.Domain.Enums;
 using Nino.Domain.ValueObjects;
@@ -70,6 +69,7 @@ public sealed class Project
     public ICollection<Observer> Observers { get; set; } = [];
     public ICollection<Task> Tasks { get; set; } = [];
 
+    public DateTimeOffset? LastRemindedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     [NotMapped]

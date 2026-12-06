@@ -131,8 +131,7 @@ public sealed class AirNotificationService(
                 var congaEvent = new CongaNotificationEvent(
                     episode.ProjectId,
                     episode.Id,
-                    tasks.Select(t => t.Id).ToList(),
-                    IsReminder: false
+                    [.. tasks.Select(t => t.Id)]
                 );
                 await eventBus.PublishAsync(congaEvent);
             }

@@ -52,6 +52,7 @@ public sealed class ExportProjectHandler(
                 AirNotificationRole = MappedIdDto<RoleId>.From(p.AirNotificationRole),
                 CongaRemindersEnabled = p.CongaRemindersEnabled,
                 CongaReminderPeriod = p.CongaReminderPeriod,
+                LastRemindedAt = p.LastRemindedAt,
                 CongaParticipants = p.CongaParticipants.ToDto(),
                 Aliases = p.Aliases.Select(a => a.Value).ToList(),
                 Administrators = p

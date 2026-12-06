@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Nino.Core.Events;
-using Nino.Core.Extensions;
 using Nino.Domain.Entities;
 using Task = System.Threading.Tasks.Task;
 
@@ -16,7 +15,7 @@ public sealed class CongaReminderService(
     ILogger<CongaReminderService> logger
 ) : BackgroundService
 {
-    private static readonly TimeSpan FifteenMinutes = TimeSpan.FromMinutes(15);
+    private static readonly TimeSpan ThirtyMinutes = TimeSpan.FromMinutes(30);
 
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -25,7 +24,7 @@ public sealed class CongaReminderService(
 
         while (!stoppingToken.IsCancellationRequested)
         {
-            await Task.Delay(FifteenMinutes, stoppingToken);
+            await Task.Delay(ThirtyMinutes, stoppingToken);
             await CheckForTardyTasksAsync();
         }
     }
@@ -38,32 +37,50 @@ public sealed class CongaReminderService(
             var db = scope.ServiceProvider.GetRequiredService<NinoDbContext>();
             var eventBus = scope.ServiceProvider.GetRequiredService<IEventBus>();
 
-            var episodes = (
-                await db
-                    .Episodes.Include(e => e.Project)
-                    .Where(e =>
-                        !e.Project.IsArchived && e.Project.CongaRemindersEnabled && !e.IsDone
-                    )
-                    .ToListAsync()
-            ).Where(e => e.Project.CongaParticipants.Nodes.Count > 0);
+            var projects = await db
+                .Projects.Include(p => p.Episodes)
+                .Where(p => !p.IsArchived && p.CongaRemindersEnabled)
+                .ToListAsync();
 
             List<Task> awaitable = [];
-            foreach (var episode in episodes.OrderByNumber())
+            foreach (var project in projects)
             {
-                var tasks = GetTardyTasks(episode.Project, episode);
+                if (project.CongaParticipants.Nodes.Count == 0)
+                    continue;
+
+                project.LastRemindedAt ??=
+                    project.Episodes.SelectMany(e => e.Tasks).Max(t => t.LastRemindedAt)
+                    ?? DateTimeOffset.UtcNow;
+
+                if (project.LastRemindedAt > DateTimeOffset.UtcNow - TimeSpan.FromDays(1))
+                    continue;
+
+                project.LastRemindedAt = DateTimeOffset.UtcNow;
+
+                var tasks = project
+                    .Episodes.Where(e => !e.IsDone)
+                    .SelectMany(e => GetTardyTasks(project, e))
+                    .ToList();
+
                 foreach (var task in tasks)
                     task.LastRemindedAt = DateTimeOffset.UtcNow;
 
-                awaitable.Add(
-                    eventBus.PublishAsync(
-                        new CongaNotificationEvent(
-                            ProjectId: episode.Project.Id,
-                            EpisodeId: episode.Id,
-                            TaskIds: tasks.Select(t => t.Id).ToList(),
-                            IsReminder: true
+                foreach (var assigneeGroup in tasks.GroupBy(t => t.AssigneeId))
+                {
+                    var episodeTasks = assigneeGroup
+                        .GroupBy(t => t.EpisodeId)
+                        .ToDictionary(g => g.Key, g => g.Select(t => t.Id).ToArray());
+
+                    awaitable.Add(
+                        eventBus.PublishAsync(
+                            new CongaNotificationReminderEvent(
+                                ProjectId: project.Id,
+                                AssigneeId: assigneeGroup.Key,
+                                EpisodeTaskIds: episodeTasks
+                            )
                         )
-                    )
-                );
+                    );
+                }
             }
 
             awaitable.Add(db.SaveChangesAsync());
@@ -85,6 +102,7 @@ public sealed class CongaReminderService(
         {
             if (!graph.TryGetNode(nextTask, out var taskNode))
                 continue;
+
             var prerequisites = taskNode.Prerequisites;
             if (prerequisites.Count == 0)
                 continue;
@@ -96,6 +114,7 @@ public sealed class CongaReminderService(
                 )
             )
                 continue;
+
             if (!taskLookup.TryGetValue(nextTask, out var task) || task.IsDone)
                 continue;
 
@@ -106,10 +125,9 @@ public sealed class CongaReminderService(
             )
                 continue;
 
-            if (
-                candidate.LastRemindedAt?.AddMinutes(-2)
-                < DateTimeOffset.UtcNow - project.CongaReminderPeriod
-            )
+            var goalTime =
+                DateTimeOffset.UtcNow - project.CongaReminderPeriod + TimeSpan.FromMinutes(2);
+            if (candidate.LastRemindedAt < goalTime)
                 nextTasks.Add(candidate);
         }
         return nextTasks;

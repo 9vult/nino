@@ -60,8 +60,7 @@ public class TaskProgressCongaEventHandler(
         var congaEvent = new CongaNotificationEvent(
             data.Episode.ProjectId,
             data.Episode.Id,
-            remindedTasks.Select(t => t.Id).ToList(),
-            IsReminder: false
+            [.. remindedTasks.Select(t => t.Id)]
         );
         await eventBus.PublishAsync(congaEvent);
         await db.SaveChangesAsync();

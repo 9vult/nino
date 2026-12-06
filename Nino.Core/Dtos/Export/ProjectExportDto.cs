@@ -29,6 +29,7 @@ public sealed class ProjectExportDto
     public required MappedIdDto<RoleId>? AirNotificationRole { get; init; }
     public required bool CongaRemindersEnabled { get; init; }
     public required TimeSpan CongaReminderPeriod { get; init; }
+    public required DateTimeOffset? LastRemindedAt { get; init; }
     public required CongaGraphDto CongaParticipants { get; init; }
     public required List<Alias> Aliases { get; init; } = [];
     public required List<MappedIdDto<UserId>> Administrators { get; init; }
