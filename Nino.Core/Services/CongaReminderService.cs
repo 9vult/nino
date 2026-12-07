@@ -52,7 +52,9 @@ public sealed class CongaReminderService(
                     project.Episodes.SelectMany(e => e.Tasks).Max(t => t.LastRemindedAt)
                     ?? DateTimeOffset.UtcNow;
 
-                if (project.LastRemindedAt > DateTimeOffset.UtcNow - TimeSpan.FromDays(1))
+                var goalTime =
+                    DateTimeOffset.UtcNow - TimeSpan.FromDays(1) - TimeSpan.FromMinutes(2);
+                if (project.LastRemindedAt > goalTime)
                     continue;
 
                 project.LastRemindedAt = DateTimeOffset.UtcNow;
