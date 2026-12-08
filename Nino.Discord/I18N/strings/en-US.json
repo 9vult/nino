@@ -14,6 +14,7 @@
   "blame.airs": "Airs {time_1}",
   "blame.airs.estimate": "Airs {time_1} (estimate)",
   "blameAll.done": "Done",
+  "blameAll.noResults": "No results. Maybe try a different filter?",
   "blameAll.notAired": "Not yet aired",
   "blameAll.notStarted": "Not started",
   "blameAll.title": "Blame All",

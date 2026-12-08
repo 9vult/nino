@@ -92,6 +92,22 @@ public sealed class BlameAllSlashCommand(
         if (!string.IsNullOrEmpty(bData.Motd))
             b.AppendLine(bData.Motd);
 
+        // If all episodes have been filtered out (or there were none to begin with)
+        if (bData.Episodes.Count == 0)
+        {
+            b.AppendLine();
+            b.AppendLine(T("blameAll.noResults", locale));
+
+            var emptyEmbed = new EmbedBuilder()
+                .WithProjectInfo(pData, locale)
+                .WithTitle(T("blameAll.title", locale))
+                .WithDescription(b.ToString().TrimEnd())
+                .Build();
+
+            await interaction.FollowupAsync(embed: emptyEmbed);
+            return ExecutionResult.Success;
+        }
+
         foreach (
             var episode in bData.Episodes.OrderBy(
                 e => e.EpisodeNumber.Value,
