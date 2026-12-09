@@ -71,6 +71,10 @@ public static class DiscordBotServiceCollectionExtensions
         >();
         services.AddScoped<IEventHandler<CongaNotificationEvent>, CongaNotificationEventHandler>();
         services.AddScoped<
+            IEventHandler<CongaNotificationReminderEvent>,
+            CongaNotificationReminderEventHandler
+        >();
+        services.AddScoped<
             IEventHandler<PartialGroupCreatedFromDiscordEvent>,
             PartialGroupCreatedEventHandler
         >();
