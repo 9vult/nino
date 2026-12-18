@@ -99,7 +99,7 @@
   "conga.notification.sem.reminder": "{staff_1}, **{role_2}** is still At You!",
   "conga.notification.sem.reminder.multiple": "{staff_1}, multiple tasks are still At You!",
   "conga.reminders.disable.success": "Conga reminders disabled.",
-  "conga.reminders.enable.success": "Conga reminders enabled with a {hours_1} period.",
+  "conga.reminders.enable.success": "Conga reminders enabled with a {hours_1}-day period.",
   "conga.selfLoop": "How do you expect me to link {abbreviation_1} to itself?",
   "done.ahead.question": "Your team is still working on episode **{currentEpisode_1}**, but your task there is already done.\nThe next episode awaiting **{taskName_2}** is episode **{nextEpisode_3}**; did you want me to mark that one done instead?",
   "done.ahead.response_one": "Right on! **{taskName_1}** is now {number_2} episode ahead.",

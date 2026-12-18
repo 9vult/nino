@@ -74,7 +74,7 @@ public partial class CongaModule
             var successEmbed = new EmbedBuilder()
                 .WithProjectInfo(pData, locale)
                 .WithTitle(T("project.modification.title", locale))
-                .WithDescription(T("conga.reminders.enable.success", locale, period.TotalHours))
+                .WithDescription(T("conga.reminders.enable.success", locale, period.TotalDays))
                 .Build();
 
             await interaction.FollowupAsync(embed: successEmbed);
