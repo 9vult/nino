@@ -19,7 +19,7 @@ public sealed class ChannelConfiguration : IEntityTypeConfiguration<Channel>
             {
                 Id = ChannelId.Unset,
                 DiscordId = 0UL,
-                CreatedAt = DateTimeOffset.Parse("2000-01-01"),
+                CreatedAt = new DateTimeOffset(2000, 1, 1, 0, 0, 0, TimeSpan.Zero),
             }
         );
     }

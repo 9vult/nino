@@ -52,7 +52,7 @@ namespace Nino.Core.Migrations
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-000000000000"),
-                            CreatedAt = new DateTimeOffset(new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, -5, 0, 0, 0)),
+                            CreatedAt = new DateTimeOffset(new DateTime(2000, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             DiscordId = "0"
                         });
                 });
